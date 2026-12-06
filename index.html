@@ -1,0 +1,756 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лаборатория деформаций</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #243447;
+}
+
+header {
+    background: linear-gradient(120deg, #173c63, #347db5);
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 5px;
+    font-size: 36px;
+}
+
+header p {
+    font-size: 17px;
+}
+
+main {
+    max-width: 1400px;
+    margin: auto;
+    padding: 20px;
+}
+
+.instructions {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    border-radius: 14px;
+    padding: 13px;
+    border: 2px solid #dce5ef;
+    box-shadow: 0 3px 10px #0000000c;
+    min-width: 0;
+}
+
+.card h3 {
+    text-align: center;
+    margin: 5px 0 12px;
+    color: #286da5;
+}
+
+.scene {
+    height: 180px;
+    background: #f5f8fb;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.scene svg {
+    width: 100%;
+    height: 100%;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin-top: 12px;
+    margin-bottom: 6px;
+}
+
+select {
+    width: 100%;
+    padding: 11px;
+    border-radius: 8px;
+    border: 1px solid #b8c8d8;
+    font-size: 15px;
+    background: white;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 17px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.hint {
+    width: 100%;
+    margin-top: 9px;
+    background: #fff0c9;
+    color: #78530a;
+}
+
+.hint-text {
+    background: #fff9e9;
+    padding: 9px;
+    font-size: 13px;
+    border-radius: 7px;
+    line-height: 1.4;
+}
+
+.feedback {
+    font-size: 13px;
+    line-height: 1.4;
+    min-height: 35px;
+}
+
+.card.correct {
+    border-color: #32a36c;
+}
+
+.card.wrong {
+    border-color: #d65c52;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.primary {
+    background: #2366a8;
+    color: white;
+}
+
+.secondary {
+    background: #dce8f3;
+    color: #244967;
+}
+
+.scoreboard {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    font-size: 20px;
+}
+
+#result {
+    display: none;
+    background: #e5f1fb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 15px;
+    text-align: center;
+}
+
+#result.show {
+    display: block;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #718096;
+}
+
+/* АНИМАЦИЯ СЖАТИЯ */
+
+.spring-compress {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: compress 2s ease-in-out infinite alternate;
+}
+
+@keyframes compress {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(.48); }
+}
+
+/* АНИМАЦИЯ РАСТЯЖЕНИЯ */
+
+.spring-stretch {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: stretch 2s ease-in-out infinite alternate;
+}
+
+@keyframes stretch {
+    from { transform: scaleX(.55); }
+    to { transform: scaleX(1.35); }
+}
+
+/* АНИМАЦИЯ СДВИГА */
+
+.shear-top {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: shear 2s ease-in-out infinite alternate;
+}
+
+@keyframes shear {
+    from { transform: translateX(0) skewX(0deg); }
+    to { transform: translateX(35px) skewX(-12deg); }
+}
+
+/* АНИМАЦИЯ ИЗГИБА */
+
+.bending-beam {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bend 2s ease-in-out infinite alternate;
+}
+
+@keyframes bend {
+    from { transform: rotate(0deg) translateY(0); }
+    to { transform: rotate(7deg) translateY(15px); }
+}
+
+/* АНИМАЦИЯ КРУЧЕНИЯ */
+
+.twisting {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: twist 2s ease-in-out infinite alternate;
+}
+
+@keyframes twist {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(65deg); }
+}
+
+@media(max-width:1100px) {
+    .grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media(max-width:650px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    header h1 {
+        font-size: 27px;
+    }
+}
+
+@media(max-width:430px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .scene * {
+        animation-duration: 4s !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🔬 Лаборатория деформаций</h1>
+    <p>Пять экспериментов. Пять физических явлений.</p>
+    <p>Восстанови журнал лабораторных наблюдений!</p>
+</header>
+
+<main>
+
+<div class="instructions">
+    <b>Задание:</b> внимательно рассмотри анимации.
+    Определи, какой вид деформации происходит в каждом эксперименте.
+    Выбери правильный ответ. Если затрудняешься, воспользуйся подсказкой.
+</div>
+
+<div class="grid">
+
+<!-- 1. СЖАТИЕ -->
+
+<div class="card" data-kind="compression">
+<h3>ОПЫТ № 1</h3>
+
+<div class="scene">
+<svg viewBox="0 0 300 180">
+    <defs>
+        <marker id="arr1" markerWidth="7" markerHeight="7"
+        refX="5" refY="3" orient="auto">
+            <path d="M0 0 L6 3 L0 6" fill="#df514b"/>
+        </marker>
+    </defs>
+
+    <line x1="40" y1="90" x2="260" y2="90"
+    stroke="#dce5ef" stroke-width="1"/>
+
+    <g class="spring-compress">
+        <path d="M75 90
+        Q85 55 95 90
+        Q105 125 115 90
+        Q125 55 135 90
+        Q145 125 155 90
+        Q165 55 175 90
+        Q185 125 195 90
+        Q205 55 215 90"
+        fill="none" stroke="#2876b7"
+        stroke-width="5" stroke-linecap="round"/>
+    </g>
+
+    <path d="M35 90 H68" stroke="#df514b"
+    stroke-width="5" marker-end="url(#arr1)"/>
+
+    <path d="M265 90 H222" stroke="#df514b"
+    stroke-width="5" marker-end="url(#arr1)"/>
+</svg>
+</div>
+
+<label>Выбери деформацию:</label>
+<select>
+<option value="">Выбрать ответ</option>
+</select>
+
+<button class="hint">💡 Подсказка</button>
+<p class="hint-text" hidden>
+При этой деформации линейные размеры тела уменьшаются.
+</p>
+<p class="feedback"></p>
+</div>
+
+
+<!-- 2. РАСТЯЖЕНИЕ -->
+
+<div class="card" data-kind="stretch">
+<h3>ОПЫТ № 2</h3>
+
+<div class="scene">
+<svg viewBox="0 0 300 180">
+    <defs>
+        <marker id="arr2" markerWidth="7" markerHeight="7"
+        refX="5" refY="3" orient="auto">
+            <path d="M0 0 L6 3 L0 6" fill="#df514b"/>
+        </marker>
+    </defs>
+
+    <g class="spring-stretch">
+        <path d="M75 90
+        Q85 55 95 90
+        Q105 125 115 90
+        Q125 55 135 90
+        Q145 125 155 90
+        Q165 55 175 90
+        Q185 125 195 90
+        Q205 55 215 90"
+        fill="none" stroke="#2876b7"
+        stroke-width="5" stroke-linecap="round"/>
+    </g>
+
+    <path d="M75 90 H30" stroke="#df514b"
+    stroke-width="5" marker-end="url(#arr2)"/>
+
+    <path d="M225 90 H270" stroke="#df514b"
+    stroke-width="5" marker-end="url(#arr2)"/>
+</svg>
+</div>
+
+<label>Выбери деформацию:</label>
+<select>
+<option value="">Выбрать ответ</option>
+</select>
+
+<button class="hint">💡 Подсказка</button>
+<p class="hint-text" hidden>
+При этой деформации линейные размеры тела увеличиваются.
+</p>
+<p class="feedback"></p>
+</div>
+
+
+<!-- 3. СДВИГ -->
+
+<div class="card" data-kind="shear">
+<h3>ОПЫТ № 3</h3>
+
+<div class="scene">
+<svg viewBox="0 0 300 180">
+
+    <rect x="55" y="65" width="190" height="85"
+    fill="#d8e9f8" stroke="#2876b7" stroke-width="3"/>
+
+    <g class="shear-top">
+        <rect x="55" y="65" width="190" height="42"
+        fill="#74a9d6" stroke="#2876b7" stroke-width="3"/>
+    </g>
+
+    <path d="M110 35 H180" stroke="#df514b"
+    stroke-width="5" fill="none"/>
+
+    <path d="M170 25 L185 35 L170 45"
+    fill="none" stroke="#df514b" stroke-width="5"/>
+
+    <path d="M190 160 H120" stroke="#df514b"
+    stroke-width="5" fill="none"/>
+
+    <path d="M130 150 L115 160 L130 170"
+    fill="none" stroke="#df514b" stroke-width="5"/>
+
+</svg>
+</div>
+
+<label>Выбери деформацию:</label>
+<select>
+<option value="">Выбрать ответ</option>
+</select>
+
+<button class="hint">💡 Подсказка</button>
+<p class="hint-text" hidden>
+Слои тела смещаются друг относительно друга.
+</p>
+<p class="feedback"></p>
+</div>
+
+
+<!-- 4. ИЗГИБ -->
+
+<div class="card" data-kind="bending">
+<h3>ОПЫТ № 4</h3>
+
+<div class="scene">
+<svg viewBox="0 0 300 180">
+
+    <path d="M50 130 L35 155 H65 Z"
+    fill="#8496a8"/>
+
+    <path d="M250 130 L235 155 H265 Z"
+    fill="#8496a8"/>
+
+    <g class="bending-beam">
+        <rect x="50" y="85" width="200" height="15"
+        rx="5" fill="#2876b7"/>
+    </g>
+
+    <path d="M150 25 V65" stroke="#df514b"
+    stroke-width="5"/>
+
+    <path d="M140 55 L150 70 L160 55"
+    fill="none" stroke="#df514b" stroke-width="5"/>
+
+</svg>
+</div>
+
+<label>Выбери деформацию:</label>
+<select>
+<option value="">Выбрать ответ</option>
+</select>
+
+<button class="hint">💡 Подсказка</button>
+<p class="hint-text" hidden>
+Тело меняет форму, прогибаясь под действием силы.
+</p>
+<p class="feedback"></p>
+</div>
+
+
+<!-- 5. КРУЧЕНИЕ -->
+
+<div class="card" data-kind="torsion">
+<h3>ОПЫТ № 5</h3>
+
+<div class="scene">
+<svg viewBox="0 0 300 180">
+
+    <rect x="65" y="70" width="170" height="40"
+    rx="15" fill="#8db8dd" stroke="#2876b7"
+    stroke-width="3"/>
+
+    <g class="twisting">
+        <path d="M65 90 Q90 45 115 90
+        Q140 135 165 90 Q190 45 215 90"
+        fill="none" stroke="#17588f"
+        stroke-width="5"/>
+    </g>
+
+    <path d="M55 90 V35" stroke="#df514b"
+    stroke-width="5"/>
+
+    <path d="M45 45 L55 30 L65 45"
+    fill="none" stroke="#df514b" stroke-width="5"/>
+
+    <path d="M245 90 V145" stroke="#df514b"
+    stroke-width="5"/>
+
+    <path d="M235 135 L245 150 L255 135"
+    fill="none" stroke="#df514b" stroke-width="5"/>
+
+</svg>
+</div>
+
+<label>Выбери деформацию:</label>
+<select>
+<option value="">Выбрать ответ</option>
+</select>
+
+<button class="hint">💡 Подсказка</button>
+<p class="hint-text" hidden>
+Слои тела поворачиваются относительно друг друга вокруг оси.
+</p>
+<p class="feedback"></p>
+</div>
+
+</div>
+
+<div class="actions">
+<button class="primary" id="check">
+ПРОВЕРИТЬ ОТВЕТЫ
+</button>
+
+<button class="secondary" id="reset">
+НАЧАТЬ ЗАНОВО
+</button>
+</div>
+
+<div class="scoreboard">
+    <b>Журнал лабораторных наблюдений</b>
+    <p id="progress">Заполнено: 0 из 5</p>
+    <h2 id="score">0 / 5 баллов</h2>
+</div>
+
+<div id="result">
+    <h2 id="result-title"></h2>
+    <p id="result-text"></p>
+    <p>
+    Деформация — изменение формы или размеров тела
+    при взаимодействии с другими телами.
+    </p>
+</div>
+
+</main>
+
+<footer>
+    Физика · 7 класс · Лаборатория деформаций
+</footer>
+
+
+<script>
+
+// ПРАВИЛЬНЫЕ ОТВЕТЫ
+
+const answers = {
+    compression: "Сжатие",
+    stretch: "Растяжение",
+    shear: "Сдвиг",
+    bending: "Изгиб",
+    torsion: "Кручение"
+};
+
+// ОБЪЯСНЕНИЯ
+
+const explanations = {
+    compression: "Линейные размеры тела уменьшаются.",
+    stretch: "Линейные размеры тела увеличиваются.",
+    shear: "Слои тела смещаются друг относительно друга.",
+    bending: "Внешние слои тела растягиваются, внутренние сжимаются.",
+    torsion: "Слои тела поворачиваются относительно друг друга."
+};
+
+// ЗАПОЛНЯЕМ СПИСКИ ОТВЕТОВ
+
+const cards = document.querySelectorAll(".card");
+
+cards.forEach(card => {
+    const select = card.querySelector("select");
+
+    Object.entries(answers).forEach(([key, value]) => {
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = value;
+        select.appendChild(option);
+    });
+
+    select.addEventListener("change", updateProgress);
+});
+
+// ПОДСКАЗКИ
+
+document.querySelectorAll(".hint").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const hint = button.nextElementSibling;
+
+        hint.hidden = !hint.hidden;
+
+        button.textContent = hint.hidden
+            ? "💡 Подсказка"
+            : "Скрыть подсказку";
+
+    });
+
+});
+
+// ПРОГРЕСС
+
+function updateProgress() {
+
+    const selects = document.querySelectorAll(".card select");
+
+    const filled = [...selects].filter(
+        select => select.value !== ""
+    ).length;
+
+    document.getElementById("progress").textContent =
+        `Заполнено: ${filled} из 5`;
+
+}
+
+// ПРОВЕРКА
+
+document.getElementById("check").addEventListener("click", () => {
+
+    let score = 0;
+
+    cards.forEach(card => {
+
+        const key = card.dataset.kind;
+        const select = card.querySelector("select");
+        const feedback = card.querySelector(".feedback");
+
+        card.classList.remove("correct", "wrong");
+
+        if (select.value === "") {
+            feedback.textContent = "Выбери ответ.";
+            card.classList.add("wrong");
+            return;
+        }
+
+        if (select.value === key) {
+
+            score++;
+
+            card.classList.add("correct");
+
+            feedback.textContent =
+                "✓ Верно! " + explanations[key];
+
+        } else {
+
+            card.classList.add("wrong");
+
+            feedback.textContent =
+                "✗ Правильный ответ: " +
+                answers[key] + ". " +
+                explanations[key];
+
+        }
+
+    });
+
+    const scoreElement = document.getElementById("score");
+
+    scoreElement.textContent = score + " / 5 баллов";
+
+    const result = document.getElementById("result");
+
+    result.classList.add("show");
+
+    const title = document.getElementById("result-title");
+    const text = document.getElementById("result-text");
+
+    if (score === 5) {
+
+        title.textContent = "🏆 Отличная работа!";
+
+        text.textContent =
+            "Ты успешно определил все пять видов деформации!";
+
+    } else if (score >= 3) {
+
+        title.textContent = "⭐ Хороший результат!";
+
+        text.textContent =
+            "Ты уже хорошо разбираешься в деформациях. Изучи объяснения и попробуй ещё раз.";
+
+    } else {
+
+        title.textContent = "🔬 Продолжаем исследования!";
+
+        text.textContent =
+            "Внимательно изучи подсказки и повтори эксперимент.";
+
+    }
+
+    result.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+    });
+
+});
+
+// СБРОС ИГРЫ
+
+document.getElementById("reset").addEventListener("click", () => {
+
+    cards.forEach(card => {
+
+        card.classList.remove("correct", "wrong");
+
+        card.querySelector("select").value = "";
+
+        card.querySelector(".feedback").textContent = "";
+
+        const hint = card.querySelector(".hint-text");
+
+        hint.hidden = true;
+
+        card.querySelector(".hint").textContent =
+            "💡 Подсказка";
+
+    });
+
+    document.getElementById("score").textContent = "0 / 5 баллов";
+
+    document.getElementById("result").classList.remove("show");
+
+    updateProgress();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+});
+
+</script>
+
+</body>
+</html>
